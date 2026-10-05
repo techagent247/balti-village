@@ -40,7 +40,7 @@ function Row({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 export function SiteFooter({ logo, name, tagline, address, hours, phones, email, links, socials, orderUrl, accent = "#d4a24c" }: FooterProps) {
   const ext = orderUrl.startsWith("http");
   return (
-    <footer data-fx-skip className="relative overflow-hidden bg-[var(--fx-dark,#0b0908)] text-white">
+    <footer data-fx-skip className="relative z-40 overflow-hidden bg-[var(--fx-dark,#0b0908)] text-white shadow-[0_-30px_80px_-20px_rgba(0,0,0,.8)]">
       <div className="h-px w-full" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
 
       <div className="mx-auto max-w-7xl px-6 pb-10 pt-20">

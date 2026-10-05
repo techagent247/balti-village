@@ -250,6 +250,8 @@ function useScrollReveal() {
         el.classList.add("fx-stack");
         el.style.zIndex = String(i + 1);
         el.style.top = `${Math.min(0, window.innerHeight - el.offsetHeight)}px`;
+        // The last section scrolls normally so the footer and anything after it is never covered.
+        el.style.position = i === stack.length - 1 ? "relative" : "";
         const bg = getComputedStyle(el).backgroundColor;
         if (!bg || bg.startsWith("rgba(0, 0, 0, 0)") || bg === "transparent") el.style.backgroundColor = pageBg;
       });
