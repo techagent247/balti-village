@@ -18,6 +18,7 @@ export type BotInfo = {
 export function SiteFX({ info, accent = "#d4a24c", chat = true, lift = false }: { info: BotInfo; accent?: string; chat?: boolean; lift?: boolean }) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  useScrollReveal();
   const order = info.orderUrl ?? `tel:${info.phone.replace(/\s/g, "")}`;
   return (
     <>
@@ -141,4 +142,75 @@ function MiniChat({ info, accent, lift }: { info: BotInfo; accent: string; lift:
       </AnimatePresence>
     </>
   );
+}
+
+const REVEAL_CSS = `
+.fx-h{opacity:0;clip-path:inset(0 0 100% 0);filter:blur(8px);letter-spacing:.06em;transition:opacity .9s cubic-bezier(.22,1,.36,1),clip-path 1s cubic-bezier(.22,1,.36,1),filter 1s,letter-spacing 1.2s cubic-bezier(.22,1,.36,1)}
+.fx-h.fx-in{opacity:1;clip-path:inset(0 0 -20% 0);filter:none;letter-spacing:inherit}
+.fx-img{opacity:0;clip-path:inset(12% 12% 12% 12% round 24px);filter:saturate(.4) blur(6px);transition:opacity 1s,clip-path 1.3s cubic-bezier(.22,1,.36,1),filter 1.3s}
+.fx-img.fx-in{opacity:1;clip-path:inset(0 0 0 0 round 0);filter:none}
+.fx-t{opacity:0;transform:translateY(28px);filter:blur(4px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),filter .9s}
+.fx-t.fx-in{opacity:1;transform:none;filter:none}
+.fx-s{opacity:0;transform:translateY(60px) scale(.98);transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1)}
+.fx-s.fx-in{opacity:1;transform:none}
+.fx-h.fx-in::after{content:"";display:block;height:2px;width:0;margin-top:.35em;background:currentColor;opacity:.35;animation:fxline 1.2s .3s cubic-bezier(.22,1,.36,1) forwards}
+.text-center .fx-h.fx-in::after,.fx-h.text-center.fx-in::after{margin-inline:auto}
+@keyframes fxline{to{width:72px}}
+@media (prefers-reduced-motion:reduce){.fx-t,.fx-s,.fx-h,.fx-img{opacity:1!important;clip-path:none!important;filter:none!important;transition:none!important}}
+`;
+
+/** Animates every section heading and content image on scroll, site-wide, without touching each page. */
+function useScrollReveal() {
+  useEffect(() => {
+    const style = document.createElement("style");
+    style.textContent = REVEAL_CSS;
+    document.head.appendChild(style);
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("fx-in");
+        io.unobserve(e.target);
+      }),
+      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
+    );
+    const scan = () => {
+      document.querySelectorAll<HTMLElement>("main h2, main h3, section h2, section h3, footer h2").forEach((el) => {
+        if (el.dataset["fx"] || el.querySelector("[aria-label]") || el.closest("[role=dialog], .fixed")) return;
+        el.dataset["fx"] = "1";
+        el.classList.add("fx-h");
+        io.observe(el);
+      });
+      document.querySelectorAll<HTMLImageElement>("main img, section img").forEach((el) => {
+        if (el.dataset["fx"] || el.closest("header, .fixed, [data-fx-skip]") || el.getBoundingClientRect().width < 120) return;
+        el.dataset["fx"] = "1";
+        el.classList.add("fx-img");
+        io.observe(el);
+      });
+      const motionOwned = (el: Element) => !!el.closest('[style*="opacity"], [style*="transform"], header, .fixed, [data-fx-skip]');
+      document.querySelectorAll<HTMLElement>("main p, main li, main blockquote, section p, section li, main a[class*='rounded'], main .card, footer p").forEach((el) => {
+        if (el.dataset["fx"] || motionOwned(el) || el.closest(".fx-s")) return;
+        el.dataset["fx"] = "1";
+        const i = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
+        el.style.transitionDelay = `${(i % 5) * 90}ms`;
+        el.classList.add("fx-t");
+        io.observe(el);
+      });
+      document.querySelectorAll<HTMLElement>("main > section, main > div > section").forEach((el, i) => {
+        if (i === 0 || el.dataset["fx"] || motionOwned(el) || el.querySelector("video")) return;
+        el.dataset["fx"] = "1";
+        el.classList.add("fx-s");
+        io.observe(el);
+      });
+    };
+    scan();
+    // Fallback for environments where IntersectionObserver is throttled: reveal anything already on screen.
+    const sweep = () => document.querySelectorAll(".fx-h:not(.fx-in), .fx-t:not(.fx-in), .fx-img:not(.fx-in), .fx-s:not(.fx-in)").forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.95) el.classList.add("fx-in");
+    });
+    const sweepTimer = window.setInterval(sweep, 700);
+    window.addEventListener("scroll", sweep, { passive: true });
+    const mo = new MutationObserver(scan);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); style.remove(); window.clearInterval(sweepTimer); window.removeEventListener("scroll", sweep); };
+  }, []);
 }

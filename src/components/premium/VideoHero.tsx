@@ -6,7 +6,9 @@ export type HeroSlide = { src: string; poster?: string | undefined; eyebrow: str
 
 type Props = {
   slides: HeroSlide[];
-  logo?: string;
+  logo?: string | undefined;
+  /** Crisp text/SVG logo — preferred over a low-res image. */
+  logoNode?: ReactNode;
   logoAlt?: string;
   accent?: string;
   actions?: ReactNode;
@@ -15,7 +17,7 @@ type Props = {
 };
 
 /** Full-bleed cinematic hero: three crossfading videos, animated headline per slide, progress bars. */
-export function VideoHero({ slides, logo, logoAlt = "", accent = "#d4a24c", actions, footnote, interval = 8000 }: Props) {
+export function VideoHero({ slides, logo, logoNode, logoAlt = "", accent = "#d4a24c", actions, footnote, interval = 8000 }: Props) {
   const [index, setIndex] = useState(0);
   const ref = useRef<HTMLElement>(null);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
@@ -66,6 +68,11 @@ export function VideoHero({ slides, logo, logoAlt = "", accent = "#d4a24c", acti
       </motion.div>
 
       <motion.div style={{ opacity: fade }} className="relative mx-auto w-full max-w-6xl px-6 pb-28 pt-32 text-center">
+        {logoNode && (
+          <motion.div initial={{ opacity: 0, y: -20, filter: "blur(12px)", scale: 0.9 }} animate={{ opacity: 1, y: 0, filter: "blur(0px)", scale: 1 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} className="mb-6">
+            {logoNode}
+          </motion.div>
+        )}
         {logo && (
           <motion.img
             src={logo}
