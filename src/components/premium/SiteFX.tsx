@@ -42,7 +42,6 @@ export function SiteFX({ info, accent = "#d4a24c", chat = true, lift = false }: 
         className={`fixed ${lift ? "bottom-20 lg:bottom-6" : "bottom-6"} left-6 z-50 inline-flex items-center gap-2 rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wider text-black shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]`}
         style={{ background: accent }}
       >
-        <span className="absolute inset-0 animate-ping rounded-full opacity-30" style={{ background: accent }} />
         <ShoppingBag className="relative size-4" />
         <span className="relative">Order now</span>
       </motion.a>

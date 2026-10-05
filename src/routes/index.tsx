@@ -1,3 +1,4 @@
+import { SiteFooter } from "@/components/premium/SiteFooter";
 import { VideoStory } from "@/components/premium/VideoStory";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -303,15 +304,7 @@ function Contact() {
 
 function Footer() {
   return (
-    <footer className="mx-auto max-w-7xl px-5 pb-28 pt-16 text-sm text-muted-foreground md:pb-12">
-      <div className="grid gap-8 md:grid-cols-4">
-        <div><div className="font-display text-2xl font-black text-foreground">Balti Village</div><p className="mt-2">Indian food & takeaway, Harpenden.</p></div>
-        <div className="flex flex-col gap-1">{NAV.map(([l, h]) => h === "/menu" ? <Link key={h} to="/menu" className="hover:text-primary">{l}</Link> : <a key={h} href={h} className="hover:text-primary">{l}</a>)}</div>
-        <div><p>{SITE.address}</p><a href={SITE.phoneHref} className="hover:text-primary">{SITE.phone}</a></div>
-        <div><p>Every day {SITE.hours.open} – {SITE.hours.close}</p><p className="mt-2">Food hygiene: {SITE.hygiene}</p></div>
-      </div>
-      <p className="mt-10 border-t pt-6">© {new Date().getFullYear()} Balti Village</p>
-    </footer>
+    <SiteFooter accent="#e8a33d" logo={<img src={baltiLogo} alt="Balti Village" className="h-16 w-auto" />} name="Balti Village" tagline="Indian takeaway on Lower Luton Road. Free delivery to AL3, AL4, AL5 and SG4; 10% off collection." address={["93 Lower Luton Road", "Harpenden AL5 5AJ"]} hours={["Every day 5:00pm – 10:30pm"]} phones={["01582 467658"]} email={undefined} links={[{ label: "Menu", href: "/menu" }, { label: "Offers", href: "#offers" }, { label: "Reviews", href: "#reviews" }, { label: "About", href: "#about" }, { label: "Contact", href: "#contact" }]} socials={undefined} orderUrl={SITE.orderUrl} />
   );
 }
 
