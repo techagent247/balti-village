@@ -3,7 +3,7 @@ import { Apple, Bike, Gift, Smartphone, Star } from "lucide-react";
 import { stockPhoto } from "./stock";
 
 /** "Order from our app" band: animated phone mockup + store buttons. Store links default to the ordering URL until real app links exist. */
-export function AppPromo({ name, accent = "#d4a24c", orderUrl, iosUrl, androidUrl }: { name: string; accent?: string; orderUrl: string; iosUrl?: string | undefined; androidUrl?: string | undefined }) {
+export function AppPromo({ name, accent = "#d4a24c", orderUrl, appUrl, iosUrl, androidUrl }: { name: string; accent?: string; orderUrl: string; appUrl?: string | undefined; iosUrl?: string | undefined; androidUrl?: string | undefined }) {
   const perks = [
     { icon: Bike, text: "Track your order live" },
     { icon: Gift, text: "Exclusive app-only offers" },
@@ -27,10 +27,15 @@ export function AppPromo({ name, accent = "#d4a24c", orderUrl, iosUrl, androidUr
             ))}
           </ul>
           <div className="mt-10 flex flex-wrap gap-3">
-            <a href={iosUrl ?? orderUrl} {...ext(iosUrl ?? orderUrl)} className="flex items-center gap-3 rounded-2xl border border-white/20 bg-black px-5 py-3 text-white transition hover:-translate-y-1 hover:border-white/50">
+            {appUrl && (
+              <a href={appUrl} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl px-6 py-3 font-bold text-[var(--fx-on,#000)] transition hover:-translate-y-1 hover:brightness-110" style={{ background: accent }}>
+                <Smartphone className="size-6" /><span className="text-left leading-tight"><span className="block text-[10px] uppercase tracking-wider opacity-70">Try it now</span><span className="text-lg">Open the app</span></span>
+              </a>
+            )}
+            <a href={iosUrl ?? appUrl ?? orderUrl} {...ext(iosUrl ?? appUrl ?? orderUrl)} className="flex items-center gap-3 rounded-2xl border border-white/20 bg-black px-5 py-3 text-white transition hover:-translate-y-1 hover:border-white/50">
               <Apple className="size-7" /><span className="text-left leading-tight"><span className="block text-[10px] uppercase tracking-wider text-white/60">Order on</span><span className="text-lg font-semibold">iPhone</span></span>
             </a>
-            <a href={androidUrl ?? orderUrl} {...ext(androidUrl ?? orderUrl)} className="flex items-center gap-3 rounded-2xl border border-white/20 bg-black px-5 py-3 text-white transition hover:-translate-y-1 hover:border-white/50">
+            <a href={androidUrl ?? appUrl ?? orderUrl} {...ext(androidUrl ?? appUrl ?? orderUrl)} className="flex items-center gap-3 rounded-2xl border border-white/20 bg-black px-5 py-3 text-white transition hover:-translate-y-1 hover:border-white/50">
               <Smartphone className="size-7" /><span className="text-left leading-tight"><span className="block text-[10px] uppercase tracking-wider text-white/60">Order on</span><span className="text-lg font-semibold">Android</span></span>
             </a>
           </div>
