@@ -1,3 +1,4 @@
+import baltiLogo from "@/assets/balti-logo.webp";
 import { CategoryBanner } from "@/components/premium/CategoryBanner";
 import { photoFor } from "@/components/premium/stock";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -33,7 +34,7 @@ function MenuPage() {
     <main className="min-h-screen bg-background pb-24 text-foreground md:pb-0">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5">
-          <Link to="/" className="font-display text-xl font-black md:text-2xl">Balti<span className="text-primary"> Village</span></Link>
+          <Link to="/" aria-label="Balti Village home"><img src={baltiLogo} alt="Balti Village" className="h-11 w-auto" /></Link>
           <Button asChild size="sm" className="h-10 px-5 font-bold uppercase"><a href={SITE.orderUrl} target="_blank" rel="noreferrer">Order online <ArrowUpRight aria-hidden="true" /></a></Button>
         </div>
       </header>
