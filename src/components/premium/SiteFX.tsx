@@ -163,8 +163,8 @@ const REVEAL_CSS = `
 @keyframes fxdrift{0%{transform:scale(1) translate(0,0)}50%{transform:scale(1.08) translate(-1.5%,-1%)}100%{transform:scale(1.12) translate(1.5%,1%)}}
 .fx-t{opacity:0;transform:translateY(34px);filter:blur(6px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1),filter 1s}
 .fx-t.fx-in{opacity:1;transform:none;filter:none}
-.fx-s{opacity:.4;transform:translateY(90px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1) .25s,transform 1.3s cubic-bezier(.22,1,.36,1) .2s}
-.fx-s.fx-in{opacity:1;transform:none}
+.fx-s{opacity:.5;transition:opacity 1.1s cubic-bezier(.22,1,.36,1) .25s}
+.fx-s.fx-in{opacity:1}
 .fx-s::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;background:linear-gradient(180deg,var(--fx-accent,#d4a24c) 0%,var(--fx-dark,#0d0b09) 70%);transform-origin:bottom;transform:scaleY(1);transition:transform 1.2s cubic-bezier(.77,0,.18,1) .1s}
 .fx-s.fx-in::after{transform:scaleY(0)}
 .fx-cur,.fx-dot{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;mix-blend-mode:difference;will-change:transform}
@@ -181,7 +181,9 @@ const REVEAL_CSS = `
 .fx-card:hover{transform:translateY(-8px);border-color:var(--fx-accent)!important;background-color:color-mix(in srgb,var(--fx-accent) 14%,transparent)!important;box-shadow:0 0 0 1px var(--fx-accent),0 28px 60px -22px color-mix(in srgb,var(--fx-accent) 60%,transparent)}
 .fx-card:hover :is(h2,h3,h4){color:var(--fx-accent)!important;transition:color .3s}
 .fx-card:hover svg{color:var(--fx-accent);transform:scale(1.15) rotate(-6deg);transition:transform .4s}
-@media (prefers-reduced-motion:reduce){.fx-s::after{display:none}.fx-pat::before{animation:none}.fx-t,.fx-s,.fx-h,.fx-img{opacity:1!important;clip-path:none!important;filter:none!important;transform:none!important;animation:none!important;transition:none!important}.fx-glow{display:none}}
+.fx-stack{position:sticky;transform-origin:50% 0;will-change:transform,filter;overflow:clip}
+.fx-stack+.fx-stack,.fx-stack~.fx-stack{border-top-left-radius:44px;border-top-right-radius:44px;border-top:3px solid var(--fx-accent);box-shadow:0 -35px 90px -25px rgba(0,0,0,.75)}
+@media (prefers-reduced-motion:reduce){.fx-stack{position:relative!important;transform:none!important;filter:none!important}.fx-s::after{display:none}.fx-pat::before{animation:none}.fx-t,.fx-s,.fx-h,.fx-img{opacity:1!important;clip-path:none!important;filter:none!important;transform:none!important;animation:none!important;transition:none!important}.fx-glow{display:none}}
 `;
 
 /** Animates every section heading and content image on scroll, site-wide, without touching each page. */
@@ -224,7 +226,7 @@ function useScrollReveal() {
         if (el.dataset["fxCard"]) return;
         const c = typeof el.className === "string" ? el.className : "";
         const boxy = /\bborder\b|border-|bg-card|bg-white|bg-muted|bg-paper|bg-cream|shadow/.test(c) || el.tagName === "ARTICLE";
-        if (!boxy || /rounded-full/.test(c) || el.closest(".fixed, header") || el.querySelector("video")) return;
+        if (!boxy || /rounded-full/.test(c) || el.closest(".fixed, header, [data-fx-skip]") || el.querySelector("video")) return;
         const r = el.getBoundingClientRect();
         if (r.width < 140 || r.height < 90 || r.width > window.innerWidth * 0.9) return;
         el.dataset["fxCard"] = "1";
@@ -238,6 +240,43 @@ function useScrollReveal() {
       });
     };
     scan();
+    // Stacking sections: each pins when its bottom reaches the viewport bottom; the next slides over it.
+    let stack: HTMLElement[] = [];
+    const layout = () => {
+      stack = Array.from(document.querySelectorAll<HTMLElement>("main > section, main > div > section, main > div:not([class]) > section")).filter((el, i, a) => a.indexOf(el) === i && el.offsetHeight > 200 && !el.closest(".fixed"));
+      const bodyBg = getComputedStyle(document.body).backgroundColor;
+      const pageBg = bodyBg && !bodyBg.startsWith("rgba(0, 0, 0, 0)") ? bodyBg : getComputedStyle(document.documentElement).backgroundColor || "#000";
+      stack.forEach((el, i) => {
+        el.classList.add("fx-stack");
+        el.style.zIndex = String(i + 1);
+        el.style.top = `${Math.min(0, window.innerHeight - el.offsetHeight)}px`;
+        const bg = getComputedStyle(el).backgroundColor;
+        if (!bg || bg.startsWith("rgba(0, 0, 0, 0)") || bg === "transparent") el.style.backgroundColor = pageBg;
+      });
+    };
+    let ticking = false;
+    const onStackScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const vh = window.innerHeight;
+        stack.forEach((el, i) => {
+          const next = stack[i + 1];
+          if (!next) { el.style.transform = ""; el.style.filter = ""; return; }
+          const overlap = Math.min(1, Math.max(0, (vh - next.getBoundingClientRect().top) / vh));
+          el.style.transform = overlap ? `scale(${1 - overlap * 0.08})` : "";
+          el.style.filter = overlap ? `brightness(${1 - overlap * 0.55})` : "";
+        });
+      });
+    };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ro = new ResizeObserver(() => layout());
+    if (!reduce) {
+      window.setTimeout(() => { layout(); stack.forEach((el) => ro.observe(el)); onStackScroll(); }, 300);
+      window.addEventListener("scroll", onStackScroll, { passive: true });
+      window.addEventListener("resize", layout);
+    }
     // Inverse-colour cursor: a trailing disc with mix-blend-difference that grows over links and buttons.
     const glow = document.createElement("div");
     glow.className = "fx-cur";
@@ -266,6 +305,6 @@ function useScrollReveal() {
     window.addEventListener("scroll", sweep, { passive: true });
     const mo = new MutationObserver(scan);
     mo.observe(document.body, { childList: true, subtree: true });
-    return () => { io.disconnect(); mo.disconnect(); style.remove(); window.clearInterval(sweepTimer); window.removeEventListener("scroll", sweep); window.removeEventListener("pointermove", move); glow.remove(); dot.remove(); cancelAnimationFrame(raf); };
+    return () => { io.disconnect(); mo.disconnect(); style.remove(); window.clearInterval(sweepTimer); window.removeEventListener("scroll", sweep); window.removeEventListener("pointermove", move); glow.remove(); dot.remove(); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("scroll", onStackScroll); window.removeEventListener("resize", layout); };
   }, []);
 }
