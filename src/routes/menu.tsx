@@ -1,3 +1,4 @@
+import { SiteHeader } from "@/components/premium/SiteHeader";
 import baltiLogo from "@/assets/balti-logo.webp";
 import { CategoryBanner } from "@/components/premium/CategoryBanner";
 import { photoFor } from "@/components/premium/stock";
@@ -32,12 +33,8 @@ function MenuPage() {
 
   return (
     <main className="min-h-screen bg-background pb-24 text-foreground md:pb-0">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5">
-          <Link to="/" aria-label="Balti Village home"><img src={baltiLogo} alt="Balti Village" className="h-11 w-auto" /></Link>
-          <Button asChild size="sm" className="h-10 px-5 font-bold uppercase"><a href={SITE.orderUrl} target="_blank" rel="noreferrer">Order online <ArrowUpRight aria-hidden="true" /></a></Button>
-        </div>
-      </header>
+      <SiteHeader accent="#c8902a" brand={<img src={baltiLogo} alt="Balti Village" className="h-12 w-auto" />} nav={[{ label: "Home", href: "/" }, { label: "Menu", href: "/menu" }, { label: "Offers", href: "/#offers" }, { label: "Contact", href: "/#contact" }]} phone={SITE.phone} orderUrl={SITE.orderUrl} />
+      <div className="h-24" />
 
       <div className="mx-auto max-w-7xl px-5 pt-8 md:pt-14">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary"><ArrowLeft size={16} /> Back to home</Link>

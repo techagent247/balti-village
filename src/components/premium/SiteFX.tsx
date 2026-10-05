@@ -183,8 +183,45 @@ const REVEAL_CSS = `
 .fx-card:hover svg{color:var(--fx-accent);transform:scale(1.15) rotate(-6deg);transition:transform .4s}
 .fx-stack{position:sticky;transform-origin:50% 0;will-change:transform,filter;overflow:clip}
 .fx-stack+.fx-stack,.fx-stack~.fx-stack{border-top-left-radius:44px;border-top-right-radius:44px;border-top:3px solid var(--fx-accent);box-shadow:0 -35px 90px -25px rgba(0,0,0,.75)}
-@media (prefers-reduced-motion:reduce){.fx-stack{position:relative!important;transform:none!important;filter:none!important}.fx-s::after{display:none}.fx-pat::before{animation:none}.fx-t,.fx-s,.fx-h,.fx-img{opacity:1!important;clip-path:none!important;filter:none!important;transform:none!important;animation:none!important;transition:none!important}.fx-glow{display:none}}
+.fx-w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.fx-w>i{display:inline-block;font-style:inherit;transform:translateY(105%) rotate(5deg);opacity:0;filter:blur(6px);transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .9s,filter .9s;transition-delay:calc(var(--d,0)*55ms)}
+.fx-split.fx-in .fx-w>i{transform:none;opacity:1;filter:none}
+.fx-split.fx-h,.fx-split.fx-t{opacity:1;transform:none;filter:none;letter-spacing:inherit}
+h1:hover .fx-w>i,h2:hover .fx-w>i{transition-delay:0ms}
+@media (prefers-reduced-motion:reduce){.fx-w>i{transform:none!important;opacity:1!important;filter:none!important}.fx-stack{position:relative!important;transform:none!important;filter:none!important}.fx-s::after{display:none}.fx-pat::before{animation:none}.fx-t,.fx-s,.fx-h,.fx-img{opacity:1!important;clip-path:none!important;filter:none!important;transform:none!important;animation:none!important;transition:none!important}.fx-glow{display:none}}
 `;
+
+/** True when an ancestor is animated by Motion (inline transform/opacity) — but stacked sections don't count. */
+function motionOwnedEl(el: Element) {
+  for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+    if (n.matches("header, .fixed, [data-fx-skip]")) return true;
+    const st = n.getAttribute("style") ?? "";
+    if (/opacity|transform/.test(st) && !n.classList.contains("fx-stack")) return true;
+  }
+  return false;
+}
+
+/** Wrap each word of a single-text-node element in masked spans so it can animate word by word. */
+function splitWords(el: HTMLElement) {
+  const only = el.childNodes.length === 1 && el.firstChild?.nodeType === Node.TEXT_NODE;
+  const text = el.textContent?.trim() ?? "";
+  if (!only || !text || text.length > 160) return false;
+  el.setAttribute("aria-label", text);
+  el.textContent = "";
+  text.split(/\s+/).forEach((w, i, a) => {
+    const outer = document.createElement("span");
+    outer.className = "fx-w";
+    outer.setAttribute("aria-hidden", "true");
+    const inner = document.createElement("i");
+    inner.style.setProperty("--d", String(i));
+    inner.textContent = w;
+    outer.appendChild(inner);
+    el.appendChild(outer);
+    if (i < a.length - 1) el.appendChild(document.createTextNode(" "));
+  });
+  el.classList.add("fx-split");
+  return true;
+}
 
 /** Animates every section heading and content image on scroll, site-wide, without touching each page. */
 function useScrollReveal() {
@@ -201,22 +238,24 @@ function useScrollReveal() {
       { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
     );
     const scan = () => {
-      document.querySelectorAll<HTMLElement>("main h2, main h3, section h2, section h3, footer h2").forEach((el) => {
-        if (el.dataset["fx"] || el.querySelector("[aria-label]") || el.closest("[role=dialog], .fixed")) return;
+      document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main h4, section h1, section h2, section h3, section h4").forEach((el) => {
+        if (el.dataset["fx"] || el.querySelector("[aria-label], .fx-w") || el.closest("[role=dialog]") || motionOwnedEl(el)) return;
         el.dataset["fx"] = "1";
-        el.classList.add("fx-h");
+        if (!splitWords(el)) el.classList.add("fx-h");
+        else el.classList.add("fx-h");
         io.observe(el);
       });
       document.querySelectorAll<HTMLImageElement>("main img, section img").forEach((el) => {
-        if (el.dataset["fx"] || el.closest('header, .fixed, [data-fx-skip], [style*="transform"]') || el.getBoundingClientRect().width < 120) return;
+        if (el.dataset["fx"] || motionOwnedEl(el) || el.getBoundingClientRect().width < 120) return;
         el.dataset["fx"] = "1";
         el.classList.add("fx-img");
         io.observe(el);
       });
-      const motionOwned = (el: Element) => !!el.closest('[style*="opacity"], [style*="transform"], header, .fixed, [data-fx-skip]');
+      const motionOwned = motionOwnedEl;
       document.querySelectorAll<HTMLElement>("main p, main li, main blockquote, section p, section li, main a[class*='rounded'], main .card, footer p").forEach((el) => {
-        if (el.dataset["fx"] || motionOwned(el) || el.closest(".fx-s")) return;
+        if (el.dataset["fx"] || motionOwned(el)) return;
         el.dataset["fx"] = "1";
+        if (el.tagName === "P" && splitWords(el)) { el.classList.add("fx-t"); io.observe(el); return; }
         const i = el.parentElement ? Array.prototype.indexOf.call(el.parentElement.children, el) : 0;
         el.style.transitionDelay = `${(i % 5) * 90}ms`;
         el.classList.add("fx-t");
@@ -239,7 +278,8 @@ function useScrollReveal() {
         io.observe(el);
       });
     };
-    scan();
+    // Wait for lazy routes to hydrate before touching their DOM, or React reports mismatches and discards our changes.
+    const startTimer = window.setTimeout(() => { scan(); mo.observe(document.body, { childList: true, subtree: true }); }, 1200);
     // Stacking sections: each pins when its bottom reaches the viewport bottom; the next slides over it.
     let stack: HTMLElement[] = [];
     const layout = () => {
@@ -275,7 +315,7 @@ function useScrollReveal() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const ro = new ResizeObserver(() => layout());
     if (!reduce) {
-      window.setTimeout(() => { layout(); stack.forEach((el) => ro.observe(el)); onStackScroll(); }, 300);
+      window.setTimeout(() => { layout(); stack.forEach((el) => ro.observe(el)); onStackScroll(); }, 1400);
       window.addEventListener("scroll", onStackScroll, { passive: true });
       window.addEventListener("resize", layout);
     }
@@ -306,7 +346,6 @@ function useScrollReveal() {
     const sweepTimer = window.setInterval(sweep, 700);
     window.addEventListener("scroll", sweep, { passive: true });
     const mo = new MutationObserver(scan);
-    mo.observe(document.body, { childList: true, subtree: true });
-    return () => { io.disconnect(); mo.disconnect(); style.remove(); window.clearInterval(sweepTimer); window.removeEventListener("scroll", sweep); window.removeEventListener("pointermove", move); glow.remove(); dot.remove(); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("scroll", onStackScroll); window.removeEventListener("resize", layout); };
+    return () => { window.clearTimeout(startTimer); io.disconnect(); mo.disconnect(); style.remove(); window.clearInterval(sweepTimer); window.removeEventListener("scroll", sweep); window.removeEventListener("pointermove", move); glow.remove(); dot.remove(); cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("scroll", onStackScroll); window.removeEventListener("resize", layout); };
   }, []);
 }

@@ -24,9 +24,8 @@ export function SiteHeader({ brand, nav, phone, orderUrl, accent = "#d4a24c" }: 
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
         className={`fixed inset-x-0 top-0 z-50 text-white transition-all duration-500 ${solid ? "bg-black/80 py-3 shadow-2xl backdrop-blur-xl" : "bg-gradient-to-b from-black/70 to-transparent py-5"}`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-6">
-          <a href="/" aria-label="Home" className="shrink-0">{brand}</a>
-          <nav className="hidden items-center gap-8 lg:flex">
+        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-6">
+          <nav className="hidden items-center gap-7 lg:flex">
             {nav.map((n, i) => (
               <motion.a key={n.href} href={n.href} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.07 }} className="group relative text-xs font-semibold uppercase tracking-[0.2em] text-white/85 hover:text-white">
                 {n.label}
@@ -34,11 +33,12 @@ export function SiteHeader({ brand, nav, phone, orderUrl, accent = "#d4a24c" }: 
               </motion.a>
             ))}
           </nav>
-          <div className="hidden items-center gap-4 lg:flex">
-            {phone && <a href={`tel:${phone.replace(/\s/g, "")}`} className="flex items-center gap-2 text-xs tracking-widest text-white/80 hover:text-white"><Phone className="size-3.5" />{phone}</a>}
-            <a href={orderUrl} target={ext ? "_blank" : undefined} rel="noreferrer" className="rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--fx-on,#000)] transition hover:brightness-110" style={{ background: accent }}>Order online</a>
+          <button onClick={() => setOpen(true)} aria-label="Open menu" className="grid size-11 place-items-center justify-self-start rounded-full border border-white/30 lg:hidden"><Menu className="size-5" /></button>
+          <motion.a href="/" aria-label="Home" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.3 }} className={`flex justify-center transition-transform duration-500 ${solid ? "scale-90" : ""}`}>{brand}</motion.a>
+          <div className="flex items-center justify-end gap-4">
+            {phone && <a href={`tel:${phone.replace(/\s/g, "")}`} className="hidden items-center gap-2 text-xs tracking-widest text-white/80 hover:text-white xl:flex"><Phone className="size-3.5" />{phone}</a>}
+            <a href={orderUrl} target={ext ? "_blank" : undefined} rel="noreferrer" className="rounded-full px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-[var(--fx-on,#000)] transition hover:brightness-110 sm:px-5 sm:text-xs" style={{ background: accent }}>Order<span className="hidden sm:inline"> online</span></a>
           </div>
-          <button onClick={() => setOpen(true)} aria-label="Open menu" className="grid size-11 place-items-center rounded-full border border-white/30 lg:hidden"><Menu className="size-5" /></button>
         </div>
       </motion.header>
       <AnimatePresence>

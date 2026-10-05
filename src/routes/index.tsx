@@ -1,3 +1,4 @@
+import { SiteHeader } from "@/components/premium/SiteHeader";
 import { SiteFooter } from "@/components/premium/SiteFooter";
 import { VideoStory } from "@/components/premium/VideoStory";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -321,7 +322,7 @@ function MobileBar() {
 function Index() {
   return (
     <main>
-      <Header />
+      <SiteHeader accent="#c8902a" brand={<img src={baltiLogo} alt="Balti Village" className="h-12 w-auto" />} nav={[{ label: "Menu", href: "/menu" }, { label: "Offers", href: "#offers" }, { label: "Reviews", href: "#reviews" }, { label: "About", href: "#about" }, { label: "Contact", href: "#contact" }]} phone={SITE.phone} orderUrl={SITE.orderUrl} />
       <Hero />
       <OrderSection />
       <Categories />

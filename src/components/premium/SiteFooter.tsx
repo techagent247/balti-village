@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import { Clock, Facebook, Instagram, Mail, MapPin, Phone } from "lucide-react";
+import { AppPromo } from "./AppPromo";
 
 export type FooterProps = {
   logo: ReactNode;
@@ -42,6 +43,7 @@ export function SiteFooter({ logo, name, tagline, address, hours, phones, email,
   return (
     <footer data-fx-skip className="relative z-40 overflow-hidden bg-[var(--fx-dark,#0b0908)] text-white shadow-[0_-30px_80px_-20px_rgba(0,0,0,.8)]">
       <div className="h-px w-full" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
+      <AppPromo name={name} accent={accent} orderUrl={orderUrl} />
 
       <div className="mx-auto max-w-7xl px-6 pb-10 pt-20">
         <motion.div
