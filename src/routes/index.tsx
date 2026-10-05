@@ -4,6 +4,14 @@ import heroVideo from "@/assets/hero.mp4.asset.json";
 import poster from "@/assets/poster.jpg";
 import takeaway from "@/assets/takeaway.jpg";
 import tandoori from "@/assets/tandoori.jpg";
+import baltiLogo from "@/assets/balti-logo.webp";
+import { VideoHero, HeroButton } from "@/components/premium/VideoHero";
+import { Marquee } from "@/components/premium/Motion";
+import { DishShowcase } from "@/components/premium/DishShowcase";
+import { stockVideo, stockPhoto } from "@/components/premium/stock";
+import { SiteFX } from "@/components/premium/SiteFX";
+
+const ACCENT = "#e8a33d";
 import { SITE, DAYS, DELIVERY, CATEGORIES, REVIEWS, isOpenNow, lookupPostcode } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
@@ -42,7 +50,7 @@ function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all ${solid ? "bg-background/95 py-3 shadow-lg backdrop-blur" : "py-6"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5">
-        <a href="#top" className="font-display text-2xl font-black tracking-tight">Balti<span className="text-primary"> Village</span></a>
+        <a href="#top" aria-label="Balti Village home"><img src={baltiLogo} alt="Balti Village" className="h-12 w-auto" /></a>
         <nav className="hidden items-center gap-8 md:flex">
           {NAV.map(([l, h]) => h === "/menu" ? <Link key={h} to="/menu" className="text-sm font-medium opacity-85 hover:text-primary hover:opacity-100">{l}</Link> : <a key={h} href={h} className="text-sm font-medium opacity-85 hover:text-primary hover:opacity-100">{l}</a>)}
           <OrderBtn className="!px-5 !py-2.5" />
@@ -60,20 +68,36 @@ function Header() {
 
 function Hero() {
   return (
-    <section id="top" className="relative h-[100svh] w-full overflow-hidden">
-      <video className="absolute inset-0 h-full w-full object-cover" src={heroVideo.url} poster={poster} autoPlay muted loop playsInline />
-      <div className="absolute inset-0 hero-scrim" />
-      <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-28 md:pb-24">
-        <span className="animate-rise mb-6 w-fit rounded-full border border-primary/60 bg-background/40 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-primary backdrop-blur">{SITE.offer.badge}</span>
-        <h1 className="animate-rise text-6xl font-black leading-[0.9] md:text-[9rem]">Balti Village</h1>
-        <p className="animate-rise mt-5 font-display text-2xl italic text-primary md:text-4xl" style={{ animationDelay: ".15s" }}>Hot. Fresh. Full of flavour.</p>
-        <p className="animate-rise mt-3 max-w-md opacity-85" style={{ animationDelay: ".25s" }}>Order your favourites for delivery or collection.</p>
-        <div className="animate-rise mt-8 flex flex-wrap gap-3" style={{ animationDelay: ".35s" }}>
-          <OrderBtn />
-          <Link to="/menu" className="inline-flex items-center rounded-full border border-foreground/40 px-7 py-3.5 text-sm font-extrabold uppercase tracking-wider hover:bg-foreground/10">View Menu</Link>
-        </div>
-      </div>
-    </section>
+    <>
+      <VideoHero
+        accent={ACCENT}
+        slides={[
+          { src: heroVideo.url, poster, eyebrow: "Indian takeaway · Harpenden AL5", title: "Balti Village. Proper curry, done right.", subtitle: `Order online for delivery or collect and save 10%. ${SITE.address}.` },
+          { src: stockVideo.panSizzle, eyebrow: "Cooked fresh, every order", title: "Sizzling from our kitchen to your door", subtitle: "Baltis, tandoori and classic curries made the way you love them." },
+          { src: stockVideo.spiceTags, eyebrow: "Collection orders — 10% off", title: "Spice, slow-cooked to perfection", subtitle: `Call ${SITE.phone} or order online in a minute.` },
+        ]}
+        actions={<>
+          <HeroButton href={SITE.orderUrl} accent={ACCENT} external>Order online</HeroButton>
+          <HeroButton href={SITE.phoneHref} ghost>Call {SITE.phone}</HeroButton>
+        </>}
+      />
+      <Marquee items={["Balti", "Tandoori", "Biryani", "Korma", "Jalfrezi", "Naan", "10% off collection"]} accent={ACCENT} />
+      <DishShowcase
+        accent={ACCENT}
+        eyebrow="Customer favourites"
+        title="Your new Friday night ritual"
+        menuHref="/menu"
+        orderHref={SITE.orderUrl}
+        dishes={[
+          { name: "Chicken Balti", image: stockPhoto.curry, tag: "House special" },
+          { name: "Tandoori Chicken", image: tandoori, tag: "Tandoor" },
+          { name: "Chicken Biryani", image: stockPhoto.biryani2, tag: "Classic" },
+          { name: "Lamb Seekh Kebab", image: stockPhoto.kebab2, tag: "Starter" },
+          { name: "Vegetable Samosa", image: stockPhoto.samosa2, tag: "Vegetarian" },
+          { name: "Peshwari Naan", image: stockPhoto.naan2, tag: "Fresh bread" },
+        ]}
+      />
+    </>
   );
 }
 
@@ -298,6 +322,7 @@ function Index() {
     <main>
       <Header />
       <Hero />
+      <SiteFX accent={ACCENT} info={{ name: "Balti Village", phone: SITE.phone, address: `${SITE.address} AL5 5AJ`, hours: "every day, 5:00pm – 10:30pm.", orderUrl: SITE.orderUrl, menuUrl: "/menu", delivery: `We deliver free to AL3, AL4, AL5 and SG4 (minimum £15–£20). Collection orders get 10% off.` }} />
       <OrderSection />
       <Categories />
       <Offer />

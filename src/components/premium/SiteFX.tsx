@@ -1,0 +1,144 @@
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
+import { MessageCircle, Phone, Send, ShoppingBag, X } from "lucide-react";
+
+export type BotInfo = {
+  name: string;
+  phone: string;
+  address: string;
+  hours: string;
+  orderUrl?: string;
+  bookUrl?: string;
+  menuUrl?: string;
+  delivery?: string;
+  extra?: { q: RegExp; a: string }[];
+};
+
+/** Scroll progress bar + floating Order Now + optional FAQ chatbot. Drop once in __root. */
+export function SiteFX({ info, accent = "#d4a24c", chat = true }: { info: BotInfo; accent?: string; chat?: boolean }) {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const order = info.orderUrl ?? `tel:${info.phone.replace(/\s/g, "")}`;
+  return (
+    <>
+      <motion.div className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left" style={{ scaleX, background: accent }} />
+      <motion.a
+        href={order}
+        target={order.startsWith("http") ? "_blank" : undefined}
+        rel="noreferrer"
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 1.5, type: "spring", stiffness: 200, damping: 18 }}
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.95 }}
+        className={`fixed bottom-6 left-6 z-50 inline-flex items-center gap-2 rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wider text-black shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]`}
+        style={{ background: accent }}
+      >
+        <span className="absolute inset-0 animate-ping rounded-full opacity-30" style={{ background: accent }} />
+        <ShoppingBag className="relative size-4" />
+        <span className="relative">Order now</span>
+      </motion.a>
+      {chat && <MiniChat info={info} accent={accent} />}
+    </>
+  );
+}
+
+type Msg = { from: "bot" | "me"; text: string };
+
+function answer(text: string, i: BotInfo): string {
+  const t = text.toLowerCase();
+  for (const e of i.extra ?? []) if (e.q.test(t)) return e.a;
+  if (/(hour|open|close|time|today)/.test(t)) return `Our opening hours: ${i.hours}`;
+  if (/(phone|call|number|contact)/.test(t)) return `Call us on ${i.phone} — we'd love to hear from you.`;
+  if (/(where|address|locat|direction|park|find)/.test(t)) return `You'll find us at ${i.address}.`;
+  if (/(deliver|collect|takeaway)/.test(t)) return i.delivery ?? `For delivery or collection, order online or call ${i.phone}.`;
+  if (/(order|buy|food now)/.test(t)) return i.orderUrl ? `Tap "Order now" (bottom left) or use: ${i.orderUrl}` : `Call ${i.phone} to place your order.`;
+  if (/(book|table|reserv)/.test(t)) return i.bookUrl ? `You can book a table here: ${i.bookUrl} — or call ${i.phone}.` : `To book a table, call ${i.phone}.`;
+  if (/(menu|dish|eat|veg|price|spicy|halal|allerg)/.test(t)) return `Have a look at our menu${i.menuUrl ? ` (${i.menuUrl})` : ""}. For allergies or dietary needs, please call ${i.phone} so the kitchen can advise.`;
+  if (/(hi|hello|hey|namaste)/.test(t)) return `Hello! 👋 How can I help — opening hours, menu, ordering or booking?`;
+  return `I'm not sure about that one — the team can help on ${i.phone}.`;
+}
+
+function MiniChat({ info, accent }: { info: BotInfo; accent: string }) {
+  const [open, setOpen] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [input, setInput] = useState("");
+  const [msgs, setMsgs] = useState<Msg[]>([{ from: "bot", text: `Welcome to ${info.name}! Ask me about our hours, menu, delivery or booking.` }]);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs, typing]);
+
+  const send = (text: string) => {
+    if (!text.trim()) return;
+    setMsgs((m) => [...m, { from: "me", text }]);
+    setInput("");
+    setTyping(true);
+    setTimeout(() => {
+      setTyping(false);
+      setMsgs((m) => [...m, { from: "bot", text: answer(text, info) }]);
+    }, 700);
+  };
+
+  return (
+    <>
+      <motion.button
+        onClick={() => setOpen((o) => !o)}
+        aria-label={open ? "Close chat" : "Open chat"}
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        transition={{ delay: 1.8, type: "spring" }}
+        whileHover={{ scale: 1.08 }}
+        whileTap={{ scale: 0.92 }}
+        className="fixed bottom-6 right-6 z-50 grid size-14 place-items-center rounded-full text-black shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]"
+        style={{ background: accent }}
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span key={open ? "x" : "c"} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>
+            {open ? <X className="size-6" /> : <MessageCircle className="size-6" />}
+          </motion.span>
+        </AnimatePresence>
+      </motion.button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={{ type: "spring", stiffness: 260, damping: 24 }}
+            className="fixed bottom-24 right-4 z-50 flex h-[min(520px,70vh)] w-[min(370px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#141210] text-white shadow-2xl"
+          >
+            <div className="flex items-center gap-3 px-5 py-4" style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }}>
+              <div className="grid size-10 place-items-center rounded-full bg-black/20 text-black"><MessageCircle className="size-5" /></div>
+              <div className="text-black">
+                <p className="font-bold leading-tight">{info.name}</p>
+                <p className="flex items-center gap-1.5 text-xs opacity-80"><span className="size-2 rounded-full bg-green-700" />Online now</p>
+              </div>
+              <a href={`tel:${info.phone.replace(/\s/g, "")}`} className="ml-auto rounded-full bg-black/15 p-2 text-black" aria-label="Call"><Phone className="size-4" /></a>
+            </div>
+            <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
+              {msgs.map((m, i) => (
+                <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 ${m.from === "me" ? "ml-auto rounded-br-sm text-black" : "rounded-bl-sm bg-white/10"}`} style={m.from === "me" ? { background: accent } : {}}>
+                  {m.text}
+                </motion.div>
+              ))}
+              {typing && (
+                <div className="flex w-16 gap-1 rounded-2xl bg-white/10 px-4 py-3">
+                  {[0, 1, 2].map((d) => <motion.span key={d} className="size-2 rounded-full bg-white/60" animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: 0.8, delay: d * 0.15 }} />)}
+                </div>
+              )}
+              <div ref={end} />
+            </div>
+            <div className="flex gap-2 overflow-x-auto px-4 pb-2">
+              {["Opening hours", "Order food", "Book a table", "Where are you?"].map((q) => (
+                <button key={q} onClick={() => send(q)} className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/80 hover:bg-white/10">{q}</button>
+              ))}
+            </div>
+            <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2 border-t border-white/10 p-3">
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type a message…" className="flex-1 rounded-full bg-white/10 px-4 py-2.5 text-sm outline-none placeholder:text-white/40" />
+              <button type="submit" aria-label="Send" className="grid size-10 place-items-center rounded-full text-black" style={{ background: accent }}><Send className="size-4" /></button>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
