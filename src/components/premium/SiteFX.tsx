@@ -177,6 +177,10 @@ const REVEAL_CSS = `
 .fx-pat{position:relative;isolation:isolate}
 .fx-pat::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--fx-pattern);background-size:140px 140px;opacity:.07;animation:fxpat 80s linear infinite;-webkit-mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent)}
 @keyframes fxpat{to{background-position:560px 280px}}
+.fx-card{transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .3s,background-color .3s,box-shadow .45s;cursor:pointer}
+.fx-card:hover{transform:translateY(-8px);border-color:var(--fx-accent)!important;background-color:color-mix(in srgb,var(--fx-accent) 14%,transparent)!important;box-shadow:0 0 0 1px var(--fx-accent),0 28px 60px -22px color-mix(in srgb,var(--fx-accent) 60%,transparent)}
+.fx-card:hover :is(h2,h3,h4){color:var(--fx-accent)!important;transition:color .3s}
+.fx-card:hover svg{color:var(--fx-accent);transform:scale(1.15) rotate(-6deg);transition:transform .4s}
 @media (prefers-reduced-motion:reduce){.fx-s::after{display:none}.fx-pat::before{animation:none}.fx-t,.fx-s,.fx-h,.fx-img{opacity:1!important;clip-path:none!important;filter:none!important;transform:none!important;animation:none!important;transition:none!important}.fx-glow{display:none}}
 `;
 
@@ -215,6 +219,16 @@ function useScrollReveal() {
         el.style.transitionDelay = `${(i % 5) * 90}ms`;
         el.classList.add("fx-t");
         io.observe(el);
+      });
+      document.querySelectorAll<HTMLElement>("main [class*='rounded'], main article, main li[class*='border'], footer [class*='rounded-3xl']").forEach((el) => {
+        if (el.dataset["fxCard"]) return;
+        const c = typeof el.className === "string" ? el.className : "";
+        const boxy = /\bborder\b|border-|bg-card|bg-white|bg-muted|bg-paper|bg-cream|shadow/.test(c) || el.tagName === "ARTICLE";
+        if (!boxy || /rounded-full/.test(c) || el.closest(".fixed, header") || el.querySelector("video")) return;
+        const r = el.getBoundingClientRect();
+        if (r.width < 140 || r.height < 90 || r.width > window.innerWidth * 0.9) return;
+        el.dataset["fxCard"] = "1";
+        el.classList.add("fx-card");
       });
       document.querySelectorAll<HTMLElement>("main > section, main > div > section").forEach((el, i) => {
         if (i === 0 || el.dataset["fx"] || motionOwned(el) || el.querySelector("video")) return;
