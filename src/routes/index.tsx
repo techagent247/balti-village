@@ -1,3 +1,4 @@
+import { VideoStory } from "@/components/premium/VideoStory";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import heroVideo from "@/assets/hero.mp4.asset.json";
@@ -97,6 +98,11 @@ function Hero() {
           { name: "Peshwari Naan", image: stockPhoto.naan2, tag: "Fresh bread" },
         ]}
       />
+      <VideoStory accent="#e8a33d" clips={[
+        { src: stockVideo.panSizzle, eyebrow: "The kitchen", title: "Where the magic happens", text: "Fresh spices ground daily, sauces simmered slowly, every dish cooked to order at Balti Village." },
+        { src: stockVideo.chefCooking, eyebrow: "The flavour", title: "Spice you can feel", text: "Bold, layered and balanced, the way Indian food is meant to taste." },
+        { src: stockVideo.waiterServing, eyebrow: "The experience", title: "Made to be shared", text: "Dine in, collect or have it delivered hot to your door." },
+      ]} />
     </>
   );
 }

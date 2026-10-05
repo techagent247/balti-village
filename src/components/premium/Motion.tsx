@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { motion, useInView, useMotionValue, useSpring, animate } from "motion/react";
+import { motion, useInView, useMotionValue, useSpring, animate, useScroll, useVelocity, useTransform, useAnimationFrame } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -57,16 +57,44 @@ export function SectionTitle({ eyebrow, title, accent = "#d4a24c", light = false
   );
 }
 
-/** Infinite marquee of words. */
+/** Infinite marquee whose speed and direction follow the user's scroll velocity. */
 export function Marquee({ items, accent = "#d4a24c", dark = true }: { items: string[]; accent?: string; dark?: boolean }) {
-  const row = [...items, ...items];
+  const row = [...items, ...items, ...items, ...items];
+  const base = useMotionValue(0);
+  const { scrollY } = useScroll();
+  const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
+  const factor = useTransform(velocity, [-1500, 0, 1500], [-6, 1, 6], { clamp: false });
+  const dir = useRef(1);
+  useAnimationFrame((_, delta) => {
+    const f = factor.get();
+    if (f < 0) dir.current = -1; else if (f > 0) dir.current = 1;
+    let next = base.get() - dir.current * 2.5 * (delta / 1000) * (1 + Math.abs(f));
+    if (next <= -50) next += 50;
+    if (next > 0) next -= 50;
+    base.set(next);
+  });
+  const x = useTransform(base, (v) => `${v}%`);
   return (
     <div className={`relative overflow-hidden py-6 ${dark ? "bg-black" : ""}`} style={{ borderBlock: `1px solid ${accent}40` }}>
-      <motion.div className="flex w-max gap-12 whitespace-nowrap font-display text-3xl italic sm:text-4xl" animate={{ x: ["0%", "-50%"] }} transition={{ duration: 40, ease: "linear", repeat: Infinity }} style={{ color: accent }}>
+      <motion.div className="flex w-max gap-12 whitespace-nowrap font-display text-3xl italic sm:text-5xl" style={{ x, color: accent }}>
         {row.map((t, i) => (
           <span key={i} className="flex items-center gap-12">{t}<span className="text-base not-italic opacity-60">✦</span></span>
         ))}
       </motion.div>
+    </div>
+  );
+}
+
+/** Giant outlined word that slides horizontally as the section scrolls past. */
+export function ScrollWord({ text, accent = "#d4a24c" }: { text: string; accent?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const x = useTransform(scrollYProgress, [0, 1], ["25%", "-45%"]);
+  const x2 = useTransform(scrollYProgress, [0, 1], ["-45%", "15%"]);
+  return (
+    <div ref={ref} aria-hidden data-fx-skip className="pointer-events-none select-none overflow-hidden py-6">
+      <motion.p style={{ x, WebkitTextStroke: `1.5px ${accent}`, color: "transparent" }} className="whitespace-nowrap font-display text-[18vw] font-bold uppercase leading-none opacity-40">{text} · {text}</motion.p>
+      <motion.p style={{ x: x2, color: accent }} className="-mt-[6vw] whitespace-nowrap font-display text-[9vw] italic leading-none opacity-20">{text} · {text} · {text}</motion.p>
     </div>
   );
 }
