@@ -163,17 +163,21 @@ const REVEAL_CSS = `
 @keyframes fxdrift{0%{transform:scale(1) translate(0,0)}50%{transform:scale(1.08) translate(-1.5%,-1%)}100%{transform:scale(1.12) translate(1.5%,1%)}}
 .fx-t{opacity:0;transform:translateY(34px);filter:blur(6px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1),filter 1s}
 .fx-t.fx-in{opacity:1;transform:none;filter:none}
-.fx-s{opacity:.35;transform:translateY(70px) scale(.97);transition:opacity 1.2s cubic-bezier(.22,1,.36,1),transform 1.3s cubic-bezier(.22,1,.36,1)}
+.fx-s{opacity:.4;transform:translateY(90px);transition:opacity 1.1s cubic-bezier(.22,1,.36,1) .25s,transform 1.3s cubic-bezier(.22,1,.36,1) .2s}
 .fx-s.fx-in{opacity:1;transform:none}
+.fx-s::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;background:linear-gradient(180deg,var(--fx-accent,#d4a24c) 0%,var(--fx-dark,#0d0b09) 70%);transform-origin:bottom;transform:scaleY(1);transition:transform 1.2s cubic-bezier(.77,0,.18,1) .1s}
+.fx-s.fx-in::after{transform:scaleY(0)}
 .fx-cur,.fx-dot{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;mix-blend-mode:difference;will-change:transform}
 .fx-cur{width:44px;height:44px;margin:-22px 0 0 -22px;background:#fff;transition:width .3s,height .3s,margin .3s}
 .fx-cur.fx-big{width:96px;height:96px;margin:-48px 0 0 -48px}
+.fx-cur-l{position:absolute;inset:0;display:grid;place-items:center;font:700 11px/1 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#000;opacity:0;transition:opacity .2s}
+.fx-big .fx-cur-l{opacity:1}
 .fx-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:#fff}
 @media (hover:none){.fx-cur,.fx-dot{display:none}}
 .fx-pat{position:relative;isolation:isolate}
 .fx-pat::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--fx-pattern);background-size:140px 140px;opacity:.07;animation:fxpat 80s linear infinite;-webkit-mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent);mask-image:linear-gradient(180deg,transparent,#000 15%,#000 85%,transparent)}
 @keyframes fxpat{to{background-position:560px 280px}}
-@media (prefers-reduced-motion:reduce){.fx-pat::before{animation:none}.fx-t,.fx-s,.fx-h,.fx-img{opacity:1!important;clip-path:none!important;filter:none!important;transform:none!important;animation:none!important;transition:none!important}.fx-glow{display:none}}
+@media (prefers-reduced-motion:reduce){.fx-s::after{display:none}.fx-pat::before{animation:none}.fx-t,.fx-s,.fx-h,.fx-img{opacity:1!important;clip-path:none!important;filter:none!important;transform:none!important;animation:none!important;transition:none!important}.fx-glow{display:none}}
 `;
 
 /** Animates every section heading and content image on scroll, site-wide, without touching each page. */
@@ -223,6 +227,9 @@ function useScrollReveal() {
     // Inverse-colour cursor: a trailing disc with mix-blend-difference that grows over links and buttons.
     const glow = document.createElement("div");
     glow.className = "fx-cur";
+    const label = document.createElement("span");
+    label.className = "fx-cur-l";
+    glow.appendChild(label);
     const dot = document.createElement("div");
     dot.className = "fx-dot";
     document.body.append(glow, dot);
@@ -230,7 +237,9 @@ function useScrollReveal() {
     const move = (e: PointerEvent) => {
       tx = e.clientX; ty = e.clientY;
       dot.style.transform = `translate(${tx}px, ${ty}px)`;
-      glow.classList.toggle("fx-big", !!(e.target as Element | null)?.closest?.("a, button, img, video"));
+      const t = (e.target as Element | null)?.closest?.("[data-cursor], a, button, img, video") as HTMLElement | null;
+      glow.classList.toggle("fx-big", !!t);
+      label.textContent = t ? t.dataset["cursor"] ?? (t.tagName === "IMG" ? "View" : t.tagName === "VIDEO" ? "Play" : "") : "";
     };
     const tick = () => { cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; glow.style.transform = `translate(${cx}px, ${cy}px)`; raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
