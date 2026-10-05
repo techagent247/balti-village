@@ -15,7 +15,7 @@ export type BotInfo = {
 };
 
 /** Scroll progress bar + floating Order Now + optional FAQ chatbot. Drop once in __root. */
-export function SiteFX({ info, accent = "#d4a24c", chat = true }: { info: BotInfo; accent?: string; chat?: boolean }) {
+export function SiteFX({ info, accent = "#d4a24c", chat = true, lift = false }: { info: BotInfo; accent?: string; chat?: boolean; lift?: boolean }) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   const order = info.orderUrl ?? `tel:${info.phone.replace(/\s/g, "")}`;
@@ -31,14 +31,14 @@ export function SiteFX({ info, accent = "#d4a24c", chat = true }: { info: BotInf
         transition={{ delay: 1.5, type: "spring", stiffness: 200, damping: 18 }}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.95 }}
-        className={`fixed bottom-6 left-6 z-50 inline-flex items-center gap-2 rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wider text-black shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]`}
+        className={`fixed ${lift ? "bottom-20 lg:bottom-6" : "bottom-6"} left-6 z-50 inline-flex items-center gap-2 rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wider text-black shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]`}
         style={{ background: accent }}
       >
         <span className="absolute inset-0 animate-ping rounded-full opacity-30" style={{ background: accent }} />
         <ShoppingBag className="relative size-4" />
         <span className="relative">Order now</span>
       </motion.a>
-      {chat && <MiniChat info={info} accent={accent} />}
+      {chat && <MiniChat info={info} accent={accent} lift={lift} />}
     </>
   );
 }
@@ -59,7 +59,7 @@ function answer(text: string, i: BotInfo): string {
   return `I'm not sure about that one — the team can help on ${i.phone}.`;
 }
 
-function MiniChat({ info, accent }: { info: BotInfo; accent: string }) {
+function MiniChat({ info, accent, lift }: { info: BotInfo; accent: string; lift: boolean }) {
   const [open, setOpen] = useState(false);
   const [typing, setTyping] = useState(false);
   const [input, setInput] = useState("");
@@ -88,7 +88,7 @@ function MiniChat({ info, accent }: { info: BotInfo; accent: string }) {
         transition={{ delay: 1.8, type: "spring" }}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.92 }}
-        className="fixed bottom-6 right-6 z-50 grid size-14 place-items-center rounded-full text-black shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]"
+        className={`fixed ${lift ? "bottom-20 lg:bottom-6" : "bottom-6"} right-6 z-50 grid size-14 place-items-center rounded-full text-black shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]`}
         style={{ background: accent }}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -104,7 +104,7 @@ function MiniChat({ info, accent }: { info: BotInfo; accent: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 260, damping: 24 }}
-            className="fixed bottom-24 right-4 z-50 flex h-[min(520px,70vh)] w-[min(370px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#141210] text-white shadow-2xl"
+            className={`fixed ${lift ? "bottom-36 lg:bottom-24" : "bottom-24"} right-4 z-50 flex h-[min(520px,70vh)] w-[min(370px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#141210] text-white shadow-2xl`}
           >
             <div className="flex items-center gap-3 px-5 py-4" style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }}>
               <div className="grid size-10 place-items-center rounded-full bg-black/20 text-black"><MessageCircle className="size-5" /></div>
