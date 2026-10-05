@@ -92,7 +92,7 @@ export function SiteFooter({ logo, name, tagline, address, hours, phones, email,
       </div>
 
       <div aria-hidden className="pointer-events-none select-none overflow-x-clip px-6 pb-8 pt-4">
-        <p className="mx-auto max-w-7xl text-center font-display text-[15vw] font-bold uppercase leading-[1.1] tracking-tight lg:text-[11rem]" style={{ WebkitTextStroke: `1px ${accent}55`, color: "transparent" }}>{name}</p>
+        <p className="mx-auto max-w-7xl whitespace-nowrap text-center font-display font-bold uppercase leading-[1.1] tracking-tight" style={{ WebkitTextStroke: `1px ${accent}55`, color: "transparent", fontSize: `min(${(88 / (name.length * 0.72)).toFixed(2)}vw, 11rem)` }}>{name}</p>
       </div>
 
       <div className="border-t border-white/10">
