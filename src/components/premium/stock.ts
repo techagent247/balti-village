@@ -39,6 +39,11 @@ export const stockPhoto = {
   tandoori2: u("photo-1727280376746-b89107a5b0df"),
   kebab: u("photo-1555939594-58d7cb561ad1"),
   kebab2: u("photo-1603360946369-dc9bb6258143"),
+  prawn: u("photo-1620894580123-466ad3a0ca06"),
+  korma: u("photo-1603496987351-f84a3ba5ec85"),
+  saag: u("photo-1589647363585-f4a7d3877b10"),
+  paneer: u("photo-1666001120694-3ebe8fd207be"),
+  lambChop: u("photo-1628543108325-1c27cd7246b3"),
   interior: u("photo-1582228096960-7f5d2ec4aa8e"),
   interior2: u("photo-1598626141902-de09a01586d7"),
 };
@@ -54,7 +59,7 @@ const byKeyword: [RegExp, string][] = [
   [/balti|bhuna|jalfrezi|karahi/i, stockPhoto.curry],
   [/madras|vindaloo|phall|hot|pathia|dansak/i, stockPhoto.curry2],
   [/rogan|lamb|special|chef|signature/i, stockPhoto.curry3],
-  [/seafood|fish|prawn/i, stockPhoto.tandoori2],
+  [/seafood|fish|prawn/i, stockPhoto.prawn],
 ];
 const fallback = [stockPhoto.curry, stockPhoto.biryani2, stockPhoto.kebab2, stockPhoto.naan2, stockPhoto.dal2, stockPhoto.samosa2, stockPhoto.butterChicken, stockPhoto.tandoori2];
 
