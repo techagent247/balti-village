@@ -8,7 +8,7 @@ import baltiLogo from "@/assets/balti-logo.webp";
 import { VideoHero, HeroButton } from "@/components/premium/VideoHero";
 import { Marquee } from "@/components/premium/Motion";
 import { DishShowcase } from "@/components/premium/DishShowcase";
-import { stockVideo, stockPhoto } from "@/components/premium/stock";
+import { stockVideo, stockPhoto, photoFor } from "@/components/premium/stock";
 import { SiteFX } from "@/components/premium/SiteFX";
 
 const ACCENT = "#e8a33d";
@@ -72,7 +72,7 @@ function Hero() {
       <VideoHero
         accent={ACCENT}
         slides={[
-          { src: heroVideo.url, poster, eyebrow: "Indian takeaway · Harpenden AL5", title: "Balti Village. Proper curry, done right.", subtitle: `Order online for delivery or collect and save 10%. ${SITE.address}.` },
+          { src: stockVideo.chefCooking, eyebrow: "Indian takeaway · Harpenden AL5", title: "Balti Village. Proper curry, done right.", subtitle: `Order online for delivery or collect and save 10%. ${SITE.address}.` },
           { src: stockVideo.panSizzle, eyebrow: "Cooked fresh, every order", title: "Sizzling from our kitchen to your door", subtitle: "Baltis, tandoori and classic curries made the way you love them." },
           { src: stockVideo.spiceTags, eyebrow: "Collection orders — 10% off", title: "Spice, slow-cooked to perfection", subtitle: `Call ${SITE.phone} or order online in a minute.` },
         ]}
@@ -155,9 +155,11 @@ function Categories() {
         <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {CATEGORIES.map((c, i) => (
             <Link key={c} to="/menu" hash={c.toLowerCase().replaceAll("&", "").replaceAll("'", "").replace(/\s+/g, "-").replace(/-+/g, "-")}
-              className="group flex aspect-[4/3] flex-col justify-between rounded-xl bg-charcoal p-5 text-cream transition hover:-translate-y-1 hover:bg-chilli">
-              <span className="text-xs font-bold text-primary group-hover:text-cream">{String(i + 1).padStart(2, "0")}</span>
-              <span className="font-display text-xl font-bold leading-tight md:text-2xl">{c}</span>
+              className="group relative flex aspect-[4/3] flex-col justify-between overflow-hidden rounded-xl bg-charcoal p-5 text-cream shadow-lg transition duration-500 hover:-translate-y-2 hover:shadow-2xl">
+              <img src={photoFor(c, i)} alt="" loading="lazy" data-fx-skip className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-115" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 transition-colors duration-500 group-hover:from-chilli/90" />
+              <span className="relative text-xs font-bold text-primary group-hover:text-cream">{String(i + 1).padStart(2, "0")}</span>
+              <span className="relative font-display text-xl font-bold leading-tight transition-transform duration-500 group-hover:-translate-y-1 md:text-2xl">{c}</span>
             </Link>
           ))}
         </div>
@@ -322,7 +324,6 @@ function Index() {
     <main>
       <Header />
       <Hero />
-      <SiteFX accent={ACCENT} info={{ name: "Balti Village", phone: SITE.phone, address: `${SITE.address} AL5 5AJ`, hours: "every day, 5:00pm – 10:30pm.", orderUrl: SITE.orderUrl, menuUrl: "/menu", delivery: `We deliver free to AL3, AL4, AL5 and SG4 (minimum £15–£20). Collection orders get 10% off.` }} />
       <OrderSection />
       <Categories />
       <Offer />

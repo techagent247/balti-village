@@ -1,3 +1,5 @@
+import { SiteFX } from "@/components/premium/SiteFX";
+import { SITE } from "@/lib/site";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -119,6 +121,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <SiteFX accent="#e8a33d" info={{ name: "Balti Village", phone: SITE.phone, address: `${SITE.address} AL5 5AJ`, hours: "every day, 5:00pm – 10:30pm.", orderUrl: SITE.orderUrl, menuUrl: "/menu", delivery: `We deliver free to AL3, AL4, AL5 and SG4 (minimum £15–£20). Collection orders get 10% off.` }} />
     </QueryClientProvider>
   );
 }

@@ -42,3 +42,23 @@ export const stockPhoto = {
   interior: u("photo-1582228096960-7f5d2ec4aa8e"),
   interior2: u("photo-1598626141902-de09a01586d7"),
 };
+
+const byKeyword: [RegExp, string][] = [
+  [/biry|biri|pulao|rice/i, stockPhoto.biryani],
+  [/tandoor|grill|tikka|shashlik/i, stockPhoto.tandoori],
+  [/kebab|seekh|starter|appet|bhaji/i, stockPhoto.kebab],
+  [/samosa|snack|chaat|street|side|sundr/i, stockPhoto.samosa],
+  [/naan|bread|roti|paratha|kati/i, stockPhoto.naan],
+  [/veg|dal|daal|paneer|sabzi/i, stockPhoto.dal],
+  [/korma|pasanda|butter|masala|mild/i, stockPhoto.butterChicken],
+  [/balti|bhuna|jalfrezi|karahi/i, stockPhoto.curry],
+  [/madras|vindaloo|phall|hot|pathia|dansak/i, stockPhoto.curry2],
+  [/rogan|lamb|special|chef|signature/i, stockPhoto.curry3],
+  [/seafood|fish|prawn/i, stockPhoto.tandoori2],
+];
+const fallback = [stockPhoto.curry, stockPhoto.biryani2, stockPhoto.kebab2, stockPhoto.naan2, stockPhoto.dal2, stockPhoto.samosa2, stockPhoto.butterChicken, stockPhoto.tandoori2];
+
+/** Pick an appetising photo for a menu category or dish name. */
+export function photoFor(name: string, i = 0): string {
+  return byKeyword.find(([re]) => re.test(name))?.[1] ?? fallback[i % fallback.length]!;
+}
