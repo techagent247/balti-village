@@ -93,3 +93,6 @@
 
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .animate-rise { animation: rise 0.9s cubic-bezier(.2,.7,.2,1) both; }
+
+/* Brand colours from the restaurant's live website */
+:root,.dark{--charcoal:#1c2924;--saffron:#c8902a;--gold:#c8902a;--chilli:#20362b;--background:#1c2924;--primary:#c8902a;--ring:#c8902a;}

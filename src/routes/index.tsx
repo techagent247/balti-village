@@ -13,7 +13,7 @@ import { DishShowcase } from "@/components/premium/DishShowcase";
 import { stockVideo, stockPhoto, photoFor } from "@/components/premium/stock";
 import { SiteFX } from "@/components/premium/SiteFX";
 
-const ACCENT = "#e8a33d";
+const ACCENT = "#c8902a";
 import { SITE, DAYS, DELIVERY, CATEGORIES, REVIEWS, isOpenNow, lookupPostcode } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
@@ -99,7 +99,7 @@ function Hero() {
           { name: "Peshwari Naan", image: stockPhoto.naan2, tag: "Fresh bread" },
         ]}
       />
-      <VideoStory accent="#e8a33d" clips={[
+      <VideoStory accent="#c8902a" clips={[
         { src: stockVideo.panSizzle, eyebrow: "The kitchen", title: "Where the magic happens", text: "Fresh spices ground daily, sauces simmered slowly, every dish cooked to order at Balti Village." },
         { src: stockVideo.chefCooking, eyebrow: "The flavour", title: "Spice you can feel", text: "Bold, layered and balanced, the way Indian food is meant to taste." },
         { src: stockVideo.waiterServing, eyebrow: "The experience", title: "Made to be shared", text: "Dine in, collect or have it delivered hot to your door." },
@@ -304,7 +304,7 @@ function Contact() {
 
 function Footer() {
   return (
-    <SiteFooter accent="#e8a33d" logo={<img src={baltiLogo} alt="Balti Village" className="h-16 w-auto" />} name="Balti Village" tagline="Indian takeaway on Lower Luton Road. Free delivery to AL3, AL4, AL5 and SG4; 10% off collection." address={["93 Lower Luton Road", "Harpenden AL5 5AJ"]} hours={["Every day 5:00pm – 10:30pm"]} phones={["01582 467658"]} email={undefined} links={[{ label: "Menu", href: "/menu" }, { label: "Offers", href: "#offers" }, { label: "Reviews", href: "#reviews" }, { label: "About", href: "#about" }, { label: "Contact", href: "#contact" }]} socials={undefined} orderUrl={SITE.orderUrl} />
+    <SiteFooter accent="#c8902a" logo={<img src={baltiLogo} alt="Balti Village" className="h-16 w-auto" />} name="Balti Village" tagline="Indian takeaway on Lower Luton Road. Free delivery to AL3, AL4, AL5 and SG4; 10% off collection." address={["93 Lower Luton Road", "Harpenden AL5 5AJ"]} hours={["Every day 5:00pm – 10:30pm"]} phones={["01582 467658"]} email={undefined} links={[{ label: "Menu", href: "/menu" }, { label: "Offers", href: "#offers" }, { label: "Reviews", href: "#reviews" }, { label: "About", href: "#about" }, { label: "Contact", href: "#contact" }]} socials={undefined} orderUrl={SITE.orderUrl} />
   );
 }
 

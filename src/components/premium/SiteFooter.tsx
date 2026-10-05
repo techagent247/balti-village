@@ -40,7 +40,7 @@ function Row({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 export function SiteFooter({ logo, name, tagline, address, hours, phones, email, links, socials, orderUrl, accent = "#d4a24c" }: FooterProps) {
   const ext = orderUrl.startsWith("http");
   return (
-    <footer data-fx-skip className="relative overflow-hidden bg-[#0b0908] text-white">
+    <footer data-fx-skip className="relative overflow-hidden bg-[var(--fx-dark,#0b0908)] text-white">
       <div className="h-px w-full" style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }} />
 
       <div className="mx-auto max-w-7xl px-6 pb-10 pt-20">
@@ -56,7 +56,7 @@ export function SiteFooter({ logo, name, tagline, address, hours, phones, email,
             <p className="mt-2 text-white/60">Order online for delivery or collection, or call us.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href={orderUrl} target={ext ? "_blank" : undefined} rel="noreferrer" className="rounded-full px-7 py-3.5 text-sm font-bold uppercase tracking-wider text-black transition hover:brightness-110" style={{ background: accent }}>Order online</a>
+            <a href={orderUrl} target={ext ? "_blank" : undefined} rel="noreferrer" className="rounded-full px-7 py-3.5 text-sm font-bold uppercase tracking-wider text-[var(--fx-on,#000)] transition hover:brightness-110" style={{ background: accent }}>Order online</a>
             {phones[0] && <a href={`tel:${phones[0].replace(/\s/g, "")}`} className="rounded-full border border-white/25 px-7 py-3.5 text-sm font-bold uppercase tracking-wider transition hover:bg-white/10">Call {phones[0]}</a>}
           </div>
         </motion.div>

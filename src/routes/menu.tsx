@@ -75,7 +75,7 @@ function MenuPage() {
           <div>
             {total === 0 ? <div className="py-20 text-center"><h2 className="text-2xl font-bold">No dishes found</h2><p className="mt-2 text-muted-foreground">Try a different search or category.</p><Button variant="outline" className="mt-6" onClick={() => { setQuery(""); setCategory("all"); }}>Show all dishes</Button></div> : visible.map((section) => (
               <section key={section.id} id={section.id} className="scroll-mt-40 pb-14 md:pb-20">
-                <CategoryBanner title={section.name} image={photoFor(section.name)} accent="#e8a33d" subtitle={`${section.items.length} dishes`} />
+                <CategoryBanner title={section.name} image={photoFor(section.name)} accent="#c8902a" subtitle={`${section.items.length} dishes`} />
                 <div className="mb-4 flex items-end justify-between border-b border-primary/40 pb-4">
                   <h2 className="font-display text-3xl font-bold md:text-4xl">{section.name}</h2>
                   <span className="ml-4 shrink-0 text-sm text-muted-foreground">{section.items.length} dishes</span>

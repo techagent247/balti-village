@@ -15,17 +15,19 @@ export type BotInfo = {
 };
 
 /** Scroll progress bar + floating Order Now + optional FAQ chatbot. Drop once in __root. */
-export function SiteFX({ info, accent = "#d4a24c", chat = true, lift = false }: { info: BotInfo; accent?: string; chat?: boolean; lift?: boolean }) {
+export function SiteFX({ info, accent = "#d4a24c", chat = true, lift = false, dark, onAccent }: { info: BotInfo; accent?: string; chat?: boolean; lift?: boolean; dark?: string; onAccent?: string }) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   useScrollReveal();
   useEffect(() => {
     const root = document.documentElement.style;
     root.setProperty("--fx-accent", accent);
+    if (dark) root.setProperty("--fx-dark", dark);
+    if (onAccent) root.setProperty("--fx-on", onAccent);
     // Mandala/jali-style tile in the brand accent.
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='${accent}' stroke-width='1.2'><circle cx='70' cy='70' r='22'/><circle cx='70' cy='70' r='34' stroke-dasharray='3 5'/><path d='M70 36l8 26 26 8-26 8-8 26-8-26-26-8 26-8z'/><path d='M0 0l20 20M140 0l-20 20M0 140l20-20M140 140l-20-20'/><circle cx='0' cy='0' r='10'/><circle cx='140' cy='0' r='10'/><circle cx='0' cy='140' r='10'/><circle cx='140' cy='140' r='10'/></svg>`;
     root.setProperty("--fx-pattern", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
-  }, [accent]);
+  }, [accent, dark, onAccent]);
   const order = info.orderUrl ?? `tel:${info.phone.replace(/\s/g, "")}`;
   return (
     <>
@@ -39,7 +41,7 @@ export function SiteFX({ info, accent = "#d4a24c", chat = true, lift = false }: 
         transition={{ delay: 1.5, type: "spring", stiffness: 200, damping: 18 }}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.95 }}
-        className={`fixed ${lift ? "bottom-20 lg:bottom-6" : "bottom-6"} left-6 z-50 inline-flex items-center gap-2 rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wider text-black shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]`}
+        className={`fixed ${lift ? "bottom-20 lg:bottom-6" : "bottom-6"} left-6 z-50 inline-flex items-center gap-2 rounded-full px-6 py-4 text-sm font-bold uppercase tracking-wider text-[var(--fx-on,#000)] shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]`}
         style={{ background: accent }}
       >
         <ShoppingBag className="relative size-4" />
@@ -95,7 +97,7 @@ function MiniChat({ info, accent, lift }: { info: BotInfo; accent: string; lift:
         transition={{ delay: 1.8, type: "spring" }}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.92 }}
-        className={`fixed ${lift ? "bottom-20 lg:bottom-6" : "bottom-6"} right-6 z-50 grid size-14 place-items-center rounded-full text-black shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]`}
+        className={`fixed ${lift ? "bottom-20 lg:bottom-6" : "bottom-6"} right-6 z-50 grid size-14 place-items-center rounded-full text-[var(--fx-on,#000)] shadow-[0_15px_40px_-10px_rgba(0,0,0,.7)]`}
         style={{ background: accent }}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -114,16 +116,16 @@ function MiniChat({ info, accent, lift }: { info: BotInfo; accent: string; lift:
             className={`fixed ${lift ? "bottom-36 lg:bottom-24" : "bottom-24"} right-4 z-50 flex h-[min(520px,70vh)] w-[min(370px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#141210] text-white shadow-2xl`}
           >
             <div className="flex items-center gap-3 px-5 py-4" style={{ background: `linear-gradient(135deg, ${accent}, ${accent}aa)` }}>
-              <div className="grid size-10 place-items-center rounded-full bg-black/20 text-black"><MessageCircle className="size-5" /></div>
-              <div className="text-black">
+              <div className="grid size-10 place-items-center rounded-full bg-black/20 text-[var(--fx-on,#000)]"><MessageCircle className="size-5" /></div>
+              <div className="text-[var(--fx-on,#000)]">
                 <p className="font-bold leading-tight">{info.name}</p>
                 <p className="flex items-center gap-1.5 text-xs opacity-80"><span className="size-2 rounded-full bg-green-700" />Online now</p>
               </div>
-              <a href={`tel:${info.phone.replace(/\s/g, "")}`} className="ml-auto rounded-full bg-black/15 p-2 text-black" aria-label="Call"><Phone className="size-4" /></a>
+              <a href={`tel:${info.phone.replace(/\s/g, "")}`} className="ml-auto rounded-full bg-black/15 p-2 text-[var(--fx-on,#000)]" aria-label="Call"><Phone className="size-4" /></a>
             </div>
             <div className="flex-1 space-y-3 overflow-y-auto p-4 text-sm">
               {msgs.map((m, i) => (
-                <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 ${m.from === "me" ? "ml-auto rounded-br-sm text-black" : "rounded-bl-sm bg-white/10"}`} style={m.from === "me" ? { background: accent } : {}}>
+                <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 ${m.from === "me" ? "ml-auto rounded-br-sm text-[var(--fx-on,#000)]" : "rounded-bl-sm bg-white/10"}`} style={m.from === "me" ? { background: accent } : {}}>
                   {m.text}
                 </motion.div>
               ))}
@@ -141,7 +143,7 @@ function MiniChat({ info, accent, lift }: { info: BotInfo; accent: string; lift:
             </div>
             <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2 border-t border-white/10 p-3">
               <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type a message…" className="flex-1 rounded-full bg-white/10 px-4 py-2.5 text-sm outline-none placeholder:text-white/40" />
-              <button type="submit" aria-label="Send" className="grid size-10 place-items-center rounded-full text-black" style={{ background: accent }}><Send className="size-4" /></button>
+              <button type="submit" aria-label="Send" className="grid size-10 place-items-center rounded-full text-[var(--fx-on,#000)]" style={{ background: accent }}><Send className="size-4" /></button>
             </form>
           </motion.div>
         )}

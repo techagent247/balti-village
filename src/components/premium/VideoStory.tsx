@@ -23,7 +23,7 @@ function VideoBand({ clip, accent, flip }: { clip: StoryClip; accent: string; fl
   }, [inView]);
 
   return (
-    <section ref={ref} data-fx-skip className="relative h-[110vh] bg-black">
+    <section ref={ref} data-fx-skip className="relative h-[110vh] bg-[var(--fx-dark,#000)]">
       <motion.div style={{ clipPath }} className="sticky top-0 h-screen overflow-hidden">
         <motion.video ref={video} src={clip.src} muted loop playsInline preload="none" style={{ scale }} className="absolute inset-0 h-full w-full object-cover" />
         <div className={`absolute inset-0 ${flip ? "bg-gradient-to-l" : "bg-gradient-to-r"} from-black/85 via-black/40 to-transparent`} />

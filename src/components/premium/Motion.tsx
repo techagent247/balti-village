@@ -75,7 +75,7 @@ export function Marquee({ items, accent = "#d4a24c", dark = true }: { items: str
   });
   const x = useTransform(base, (v) => `${v}%`);
   return (
-    <div className={`relative overflow-hidden py-6 ${dark ? "bg-black" : ""}`} style={{ borderBlock: `1px solid ${accent}40` }}>
+    <div className={`relative overflow-hidden py-6 ${dark ? "bg-[var(--fx-dark,#000)]" : ""}`} style={{ borderBlock: `1px solid ${accent}40` }}>
       <motion.div className="flex w-max gap-12 whitespace-nowrap font-display text-3xl italic sm:text-5xl" style={{ x, color: accent }}>
         {row.map((t, i) => (
           <span key={i} className="flex items-center gap-12">{t}<span className="text-base not-italic opacity-60">✦</span></span>

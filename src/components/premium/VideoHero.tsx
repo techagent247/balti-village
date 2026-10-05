@@ -155,7 +155,7 @@ export function HeroButton({ href, children, accent = "#d4a24c", ghost = false, 
       rel={external ? "noreferrer" : undefined}
       whileHover={{ scale: 1.04, y: -2 }}
       whileTap={{ scale: 0.96 }}
-      className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-8 py-4 text-sm font-bold uppercase tracking-wider ${ghost ? "border border-white/40 text-white backdrop-blur-md hover:bg-white/10" : "text-black shadow-[0_10px_40px_-10px_rgba(0,0,0,.6)]"}`}
+      className={`group relative inline-flex items-center gap-2 overflow-hidden rounded-full px-8 py-4 text-sm font-bold uppercase tracking-wider ${ghost ? "border border-white/40 text-white backdrop-blur-md hover:bg-white/10" : "text-[var(--fx-on,#000)] shadow-[0_10px_40px_-10px_rgba(0,0,0,.6)]"}`}
       style={ghost ? {} : { background: accent }}
     >
       {!ghost && <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/50 to-transparent transition-transform duration-700 group-hover:translate-x-full" />}
